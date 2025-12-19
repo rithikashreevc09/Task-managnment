@@ -1,0 +1,169 @@
+import java.util.Scanner;
+public class Main {
+    private static String[] taskTitles = new String[50];
+    private static String[] taskDescriptions = new String[50];
+    private static String[] taskStatuses = new String[50];
+    private static String[] studentNames = new String[50];
+    private static int taskCount = 0;
+    private static Scanner scanner = new Scanner(System.in);
+    public static void main(String[] args) {
+        printWelcome();
+        boolean running = true;
+        while (running) {
+            displayMenu();
+            System.out.print("Enter your choice: ");
+            String input = scanner.nextLine();
+            switch (input) {
+                case "1":
+                    addTask();
+                    break;
+                case "2":
+                    viewTasks();
+                    break;
+                case "3":
+                    searchTasks();
+                    break;
+                case "4":
+                    updateTasks();
+                    break;
+                case "5":
+                    running = false;
+                    System.out.println("\n Thank you for using the Task Management System");
+                    System.out.println("Goodbey!");
+                    break;
+                default:
+                    System.out.println("\nInvalid choice! Try again.\n");
+            }
+        }
+        scanner.close();
+    }
+    private static void printWelcome() {
+        System.out.println("Welcome to Student Task and Progress Management");
+        System.out.println("==============================================\n");
+    }
+    private static void displayMenu() {
+        System.out.println("==== Task Management Menu ====");
+        System.out.println("1. Add Task");
+        System.out.println("2. View Tasks");
+        System.out.println("3. Search Tasks");
+        System.out.println("4. Update Task Status");
+        System.out.println("5. Exit");
+        System.out.println("==============================");
+    }
+    private static void addTask() {
+        System.out.println("\n--- Add New Task ---");
+        System.out.print("Enter student name: ");
+        String studentName = scanner.nextLine();
+        System.out.print("Enter task title: ");
+        String title = scanner.nextLine();
+        System.out.print("Enter description (press Enter to skip): ");
+        String description = scanner.nextLine();
+        String result;
+        if (description.isEmpty()) {
+            result = addTask(title, studentName);
+        } else {
+            result = addTask(title, description, studentName);
+        }
+        System.out.println(result + "\n");
+    }
+    private static String addTask(String title, String studentName) {
+        if (taskCount >= 50) {
+            return "Error: Task storage is full!";
+        }
+        taskTitles[taskCount] = title;
+        taskDescriptions[taskCount] = "no description";
+        taskStatuses[taskCount] = "Pending";
+        studentNames[taskCount] = studentName;
+        taskCount++;
+        return "Task added successfully!";
+    }
+    private static String addTask(String title, String description, String studentName) {
+        if (taskCount >= 50) {
+            return "Error: Task storage is full!";
+        }
+        taskTitles[taskCount] = title;
+        taskDescriptions[taskCount] = description;
+        taskStatuses[taskCount] = "Pending";
+        studentNames[taskCount] = studentName;
+        taskCount++;
+        return "Task added successfully with description!";
+    }
+    private static void viewTasks() {
+        System.out.println("\n--- All Tasks ---");
+        if (taskCount == 0) {
+            System.out.println("\nNo stored yet - add some tasks first!");
+            return;
+        }
+        for (int i = 0; i < taskCount; i++) {
+            StringBuilder sb = new StringBuilder();
+            sb.append(i + 1).append(". ");
+            sb.append("[").append(taskStatuses[i]).append("] ");
+            sb.append(taskTitles[i]).append(" - ").append(studentNames[i]);
+            System.out.println(sb.toString());
+            if (taskDescriptions[i].equals("no description")) {
+                System.out.println("Description: no description provided.");
+            } else {
+                System.out.println("Description: " + taskDescriptions[i]);
+            }
+        }
+        System.out.println("\nTotal tasks: " + taskCount + "\n");
+    }
+    private static void searchTasks() {
+        System.out.println("\n--- Search Tasks ---");
+        System.out.print("Enter search keyword: ");
+        String keyword = scanner.nextLine().toLowerCase();
+        System.out.println("--- search result for '" + keyword + "' ---");
+        int found = 0;
+        for (int i = 0; i < taskCount; i++) {
+            if (taskTitles[i].toLowerCase().contains(keyword)) {
+                System.out.println((i + 1) + ". [" + taskStatuses[i] + "] "+ taskTitles[i] + " - " + studentNames[i]);
+                found++;
+            }
+        }
+        if (found == 0) {
+            System.out.println("No matching tasks found.\n");
+        } else {
+            System.out.println("\nFound " + found + " task(s).\n");
+        }
+    }
+    private static void updateTasks() {
+        System.out.println("\n--- Update Task Status ---");
+        if (taskCount == 0) {
+            System.out.println("No tasks to update!\n");
+            return;
+        }
+        viewTasks();
+        System.out.print("Enter task number to update: ");
+        String input = scanner.nextLine();
+        try {
+            int taskNum = Integer.parseInt(input);
+            if (taskNum < 1 || taskNum > taskCount) {
+                System.out.println("Invalid task number!\n");
+                return;
+            }
+            System.out.println("\nSelect new status:");
+            System.out.println("1. Pending");
+            System.out.println("2. In Progress");
+            System.out.println("3. Completed");
+            System.out.print("Enter choice: ");
+            String statusChoice = scanner.nextLine();
+            switch (statusChoice) {
+                case "1":
+                    taskStatuses[taskNum - 1] = "Pending";
+                    break;
+                case "2":
+                    taskStatuses[taskNum - 1] = "In Progress";
+                    break;
+                case "3":
+                    taskStatuses[taskNum - 1] = "Completed";
+                    break;
+                default:
+                    System.out.println("Invalid choice! Status not updated.\n");
+                    return;
+            }
+            System.out.println("Status updated successfully!\n");
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid number!\n");
+        }
+    }
+}
